@@ -104,7 +104,7 @@ LazyColumn {
         NoteItem(
             note = note,
             onClick = { onAction(OnNoteClick(note.id)) },
-            modifier = Modifier.tag(NoteListTestTags.noteItem(note.id))
+            modifier = Modifier.noteListTag(NoteListTestTags.noteItem(note.id))
         )
     }
 }
@@ -258,14 +258,15 @@ The `Modifier` overload accepts a nullable tag and no-ops when it's `null` (for 
 
 ### Per-Screen Convention
 
-Each screen defines an `object <Screen>TestTags` in the same file as its Screen composable. It holds a public `PREFIX` (test code needs it too, so it can't be private) plus one entry per element:
+Each screen gets its own file, `presentation/testtag/<Screen>TestTags.kt`, which holds an `object <Screen>TestTags`. Keeping tags out of the screen file keeps the screen focused on UI, and it gives the screen, its child components, and the tests one place to import tags from. The object holds a public `PREFIX` (test code needs it too, so it can't be private) plus one entry per element:
 
 - A `const val` for static, one-off elements.
 - A function taking the unique id for repeated elements (list rows, per-item buttons) — the id is baked into the tag so every rendered instance is distinctly, directly matchable. This mirrors the existing `key = { it.id }` convention from **Lazy Layouts**.
 
-Alongside the object, declare a screen-local `Modifier.tag(...)` wrapper that closes over `PREFIX`, so call sites only ever pass the short tag. It's declared in the same file it's used in, so there's no import to disambiguate between screens — every screen can reuse the same short name, `tag`.
+In the same file, next to the object, declare a public `Modifier.<screen>Tag(...)` wrapper that closes over `PREFIX`, so call sites only pass the short tag. The wrapper is imported into the screen and its components, so each screen's wrapper needs its own name (`noteListTag`, `noteEditorTag`). A shared name like `tag` would clash as soon as one file imports two of them.
 
 ```kotlin
+// presentation/testtag/NoteListTestTags.kt
 object NoteListTestTags {
     const val PREFIX = "note_list"
     const val LOADING_INDICATOR = "loading_indicator"
@@ -275,12 +276,12 @@ object NoteListTestTags {
     fun noteItem(id: String) = "note_item_$id"
 }
 
-// Screen-local wrapper around the shared extension — closes over this screen's prefix.
-// Named `tag` in every screen file; no import needed since it's declared where it's used.
-fun Modifier.tag(tag: String?): Modifier = testTag(NoteListTestTags.PREFIX, tag)
+// Wrapper around the shared extension — closes over this screen's prefix.
+// Named after the screen, since screens and components import it.
+fun Modifier.noteListTag(tag: String?): Modifier = testTag(NoteListTestTags.PREFIX, tag)
 ```
 
-Production call sites read `Modifier.tag(NoteListTestTags.noteItem(note.id))`, resolving to `"note_list_note_item_<id>"` at runtime. The screen prefix avoids collisions between screens that are briefly composed together (nav transitions, dialogs, backstack); the id suffix avoids collisions between rows of the same list. Test code builds the identical string with the plain `testTag(NoteListTestTags.PREFIX, NoteListTestTags.noteItem(id))` function — production and tests share one source of truth, so neither hardcodes the joined string:
+Production call sites read `Modifier.noteListTag(NoteListTestTags.noteItem(note.id))`, resolving to `"note_list_note_item_<id>"` at runtime. The screen prefix avoids collisions between screens that are briefly composed together (nav transitions, dialogs, backstack); the id suffix avoids collisions between rows of the same list. Test code builds the identical string with the plain `testTag(NoteListTestTags.PREFIX, NoteListTestTags.noteItem(id))` function — production and tests share one source of truth, so neither hardcodes the joined string:
 
 ```kotlin
 @Composable
@@ -290,17 +291,17 @@ fun NoteListScreen(
 ) {
     when {
         state.isLoading -> LoadingIndicator(
-            modifier = Modifier.tag(NoteListTestTags.LOADING_INDICATOR)
+            modifier = Modifier.noteListTag(NoteListTestTags.LOADING_INDICATOR)
         )
         state.notes.isEmpty() -> EmptyState(
-            modifier = Modifier.tag(NoteListTestTags.EMPTY_STATE)
+            modifier = Modifier.noteListTag(NoteListTestTags.EMPTY_STATE)
         )
         else -> LazyColumn {
             items(items = state.notes, key = { it.id }) { note ->
                 NoteItem(
                     note = note,
                     onClick = { onAction(OnNoteClick(note.id)) },
-                    modifier = Modifier.tag(NoteListTestTags.noteItem(note.id))
+                    modifier = Modifier.noteListTag(NoteListTestTags.noteItem(note.id))
                 )
             }
         }
@@ -315,7 +316,7 @@ composeTestRule
 
 ### Naming Convention
 
-`snake_case` throughout. The object-level `PREFIX` is the screen name; individual constants/functions are just `<element>[_<role>]`.
+`snake_case` throughout. The object-level `PREFIX` is the screen name; individual constants/functions are just `<element>[_<role>]`. The Kotlin names are `<Screen>TestTags` for the object and `Modifier.<screen>Tag()` for the wrapper, both in `testtag/<Screen>TestTags.kt`.
 
 ### What to Tag
 
@@ -338,3 +339,29 @@ TextField(
 ```
 
 The ViewModel updates state (and optionally persists to `SavedStateHandle`) in response to the Action — see the **android-presentation-mvi** skill for the full pattern.
+
+### Display Formatting (`VisualTransformation`)
+
+When input needs display formatting (card numbers in groups of four, `MM/YY` expiry, phone numbers), keep the raw value in state, e.g. digits only. Format it only for display with a `VisualTransformation`, which needs an `OffsetMapping` so the cursor stays in the right place. Validation and the API call then work with the clean value, and the ViewModel never has to strip separators.
+
+Placement:
+
+- **Used by more than one composable:** put it in `presentation/transformation/`, one `object` per file (`CardNumberVisualTransformation.kt`). Never put it in `util/`.
+- **Used by exactly one text-field component:** it can instead be a `private object` inside that component's file (`CardNumberTextField.kt`), so it can't leak elsewhere.
+
+```kotlin
+// presentation/transformation/CardNumberVisualTransformation.kt
+object CardNumberVisualTransformation : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val digits = text.text
+        val formatted = digits.chunked(4).joinToString(" ")
+        val offsetMapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int =
+                if (offset == 0) 0 else offset + (offset - 1) / 4
+            override fun transformedToOriginal(offset: Int): Int =
+                (offset - offset / 5).coerceIn(0, digits.length)
+        }
+        return TransformedText(AnnotatedString(formatted), offsetMapping)
+    }
+}
+```

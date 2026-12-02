@@ -34,6 +34,67 @@ For standalone, self-contained concerns that involve meaningful complexity (mult
 A shared Room database is a good candidate for a dedicated `:core:database` module. It contains the `@Database` class, all entity definitions, all DAOs, and migrations. Feature modules that need DB access depend on `:core:database` directly, while features that don't need it remain decoupled.
  
 ---
+
+## Package / Folder Structure
+
+Inside each module, packages are organized by **role**. The same folders apply when a project is still a single-module app: each `core/<layer>` and `feature/<name>/<layer>` package then plays the part of the matching module.
+
+```
+<root package>/
+├── App.kt, MainActivity.kt
+├── di/                         ← assembles all Koin modules
+├── navigation/                 ← global NavDisplay + backstack
+├── core/
+│   ├── domain/
+│   │   ├── model/              ← shared domain models (User, …)
+│   │   ├── repository/         ← shared interfaces (SessionStorage, …)
+│   │   └── result/             ← Result, Error, DataError + Result helpers
+│   ├── data/
+│   │   ├── local/              ← @Database, DataStore implementations
+│   │   ├── mapper/             ← shared Dto/Entity ↔ domain mappers
+│   │   └── remote/
+│   │       ├── api/            ← HttpClientFactory, safeCall helpers
+│   │       └── model/          ← shared DTOs, one per file
+│   └── presentation/
+│       ├── component/          ← shared composables, ObserveAsEvents
+│       ├── mapper/             ← DataError.toUiText(), date/price formatters
+│       ├── model/              ← UiText
+│       └── theme/
+└── feature/<name>/
+    ├── di/                     ← the feature's @Module
+    ├── domain/
+    │   ├── model/              ← feature domain models
+    │   ├── repository/         ← repository / data source interfaces
+    │   ├── result/             ← feature error types (sealed interfaces implementing Error)
+    │   └── usecase/            ← validators and other domain logic
+    ├── data/
+    │   ├── local/
+    │   │   ├── dao/            ← Room DAOs
+    │   │   └── model/          ← Room entities
+    │   ├── remote/
+    │   │   ├── api/            ← Ktor calls for this feature
+    │   │   └── model/          ← request/response DTOs, one per file
+    │   ├── mapper/             ← toDomain() / toEntity() / toDto(), error mappers
+    │   └── repository/         ← repository / data source implementations
+    └── presentation/
+        ├── component/          ← feature-only composables
+        ├── mapper/             ← domain → UI model, feature error → UiText
+        ├── model/              ← UI models + <Screen>State / Action / Event
+        ├── navigation/         ← routes + entry provider
+        ├── screen/             ← <Screen>Root + <Screen>Screen
+        ├── testtag/            ← <Screen>TestTags + Modifier.<screen>Tag()
+        ├── transformation/     ← VisualTransformations
+        └── viewmodel/          ← ViewModels only
+```
+
+Rules:
+
+- **Never create a `util`, `utils`, `helpers`, or `common` folder.** Every file has a role, and the role names the folder: a `Result` wrapper goes in `domain/result/`, a formatter is a mapper (`presentation/mapper/`), `UiText` is a model (`presentation/model/`), a `VisualTransformation` goes in `presentation/transformation/`. If no folder fits, name a new one after the role.
+- Folder names are singular: `mapper`, `model`, `component`.
+- Create a folder only when it has something in it. A feature with no local storage has no `data/local/`, and a presentation-only feature has no `domain/` or `data/`.
+- One top-level class per file, consistently across `core` and features. Two exceptions: the cases of a sealed hierarchy stay together, and related mapper extension functions share a file.
+
+---
  
 ## Dependency Rules
  
@@ -94,3 +155,4 @@ Use **version catalogs** (`libs.versions.toml`) for all dependency and version m
 - [ ] Apply appropriate convention plugins to each module (`domain-module`, `android-library`/`android-feature`)
 - [ ] Verify no cross-feature dependencies are introduced
 - [ ] If logic is shared across 2+ features, extract to the appropriate `core` submodule
+- [ ] Place files in the role folders from **Package / Folder Structure**, with no `util` folder

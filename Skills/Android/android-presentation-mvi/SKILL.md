@@ -143,7 +143,7 @@ Only inject `CoroutineDispatcher` when:
  
 ## Mapping Errors to UI Strings
 
-`UiText` (`core:presentation`) wraps strings that originate from — or could originate from — a string resource:
+`UiText` (`core:presentation`, in the `model/` package) wraps strings that originate from — or could originate from — a string resource:
 
 ```kotlin
 sealed interface UiText {
@@ -180,7 +180,7 @@ data class NoteUi(
 )
 ```
 
-Define `DataError.toUiText()` extension functions in `core:presentation` (or feature `presentation`) that map error enums to `UiText.StringResource`.
+Define `DataError.toUiText()` extension functions in `core:presentation` (or feature `presentation`), in the `mapper/` package, that map error enums to `UiText.StringResource`. For feature-specific failure messages, see **Operation Errors** in **android-error-handling**.
  
 ---
  
@@ -203,6 +203,24 @@ fun Note.toNoteUi(): NoteUi = NoteUi(
 ```
  
 UI models are always suffixed with `Ui` (e.g., `NoteUi`, `TodoItemUi`).
+
+The formatting helpers these mappers call (`formatDate`, `formatPrice`, `formatDuration`) are mappers too: they turn a value into display text. They live in the `mapper/` package, in `core:presentation` when shared or in the feature's `presentation` otherwise. Never put them in a `util/` folder.
+ 
+---
+
+## Where Files Live
+
+| What | Package (in `feature:presentation`) |
+|---|---|
+| `<Screen>State`, `<Screen>Action`, `<Screen>Event` | `model/`, one file each |
+| UI models (`NoteUi`) | `model/` |
+| `<Screen>ViewModel` | `viewmodel/`, which holds ViewModels only |
+| `<Screen>Root` + `<Screen>Screen` | `screen/` |
+| Domain → UI model and error → `UiText` mappers | `mapper/` |
+| `<Screen>TestTags` | `testtag/` (see **android-compose-ui**) |
+| Feature-only composables | `component/` |
+
+State, Action, and Event are the screen's data contract, so they go in `model/` next to the UI models, not loose in `viewmodel/`. Declaring them at the top of the ViewModel file is also acceptable when they are small. Pick one style per project and use it on every screen.
  
 ---
  
@@ -252,16 +270,9 @@ fun NoteListScreen(
 private fun NoteListScreenPreview() {
     NoteListScreen(state = NoteListState(), onAction = {})
 }
-
-// Test tags for this screen — see the android-compose-ui skill's Test Tags section
-object NoteListTestTags {
-    const val PREFIX = "note_list"
-    const val REFRESH_BUTTON = "refresh_button"
-    fun noteItem(id: String) = "note_item_$id"
-}
-
-fun Modifier.tag(tag: String?): Modifier = testTag(NoteListTestTags.PREFIX, tag)
 ```
+
+The screen's test tags live in `testtag/NoteListTestTags.kt`. See the **android-compose-ui** skill's Test Tags section.
  
 ---
  
@@ -313,10 +324,10 @@ Only save what truly matters after process death — not the entire state.
  
 ## Checklist: Adding a New Screen
  
-- [ ] Define `State`, `Action`, `Event` in `feature:presentation`
-- [ ] Implement `ViewModel` in `feature:presentation`
+- [ ] Define `State`, `Action`, `Event` in `feature:presentation` (`model/`, one file each)
+- [ ] Implement `ViewModel` in `feature:presentation` (`viewmodel/`)
 - [ ] Create `<Screen>Root` composable (holds ViewModel, observes events)
 - [ ] Create `<Screen>Screen` composable (pure state + onAction, previewable)
 - [ ] Map any domain errors to `UiText` via extension functions
 - [ ] Add `SavedStateHandle` for any form fields that must survive process death
-- [ ] Define `<Screen>TestTags` object and apply tags to interactable elements, list items, and loading/empty/error states (skip plain containers)
+- [ ] Define `<Screen>TestTags` in `testtag/` and apply tags to interactable elements, list items, and loading/empty/error states (skip plain containers)
