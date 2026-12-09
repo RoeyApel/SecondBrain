@@ -1,6 +1,6 @@
 ---
 name: fix-issue
-description: Fix a GitHub issue given its link, on new branches, without committing. Use when the user says "fix this <issue link>" or asks to fix, resolve or work on an issue. Covers the app (base v2.6), the server and the front (base v2).
+description: Fix a GitHub issue given its link, on new branches, without committing. Use when the user says "fix this <issue link>" or asks to fix, resolve or work on an issue. Covers the app (base develop-2.6), the server and the front (base develop-v2).
 ---
 
 # Fix Issue
@@ -15,8 +15,8 @@ Fix the issue from the link without introducing new bugs. Leave the changes unco
 ## 2. Branches
 - Run `git status` first. If the tree is dirty, stop and tell the user.
 - Create a new branch for each affected repo from its base branch:
-  - app: base `v2.6`
-  - server and front: base `v2`
+  - app: base `develop-2.6`
+  - server and front: base `develop-v2`
 - Name branches `fix/<issue-number>-<short-slug>`.
 - Never work on or push to the base branches.
 
