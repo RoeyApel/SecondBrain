@@ -1,9 +1,11 @@
 ---
 name: install-skill
-description: Install an agent skill at user level and back it up to the SecondBrain Obsidian vault. Puts the skill folder in ~/.agents/skills/<name>, links it into ~/.claude/skills so Claude Code loads it, copies the identical folder to SecondBrain/Skills, then commits and pushes the vault to GitHub. Use whenever the user wants to install, add, save, create or update a skill ("install this skill", "add a skill for X", "save this skill to my second brain"), whether it comes from a GitHub repo, a local folder, a pasted SKILL.md or one just written.
+description: Install or create an agent skill at user level and back it up to the SecondBrain Obsidian vault. Puts the skill folder in ~/.agents/skills/<name>, links it into ~/.claude/skills so Claude Code loads it, copies the identical folder to SecondBrain/Skills, then commits and pushes the vault to GitHub. Use whenever a skill is created, written, edited or installed, not only when the user asks to install one - including skills Claude writes itself or builds with skill-creator ("make a skill for X", "turn this into a skill", "install this skill", "update my X skill", "save this skill to my second brain"), whether it comes from a GitHub repo, a local folder, a pasted SKILL.md or one just written.
 ---
 
 # Install Skill
+
+This is where every skill ends up, whether the user asked to install one or Claude just created or edited one (by hand or with skill-creator). Never leave a new or edited skill only in the scratchpad, a project's `.claude/skills`, or `~/.claude/skills` as a plain folder.
 
 Every skill lives in two places that must stay byte-identical:
 
@@ -17,10 +19,11 @@ The vault is a git repo whose `origin` is `github.com/RoeyApel/SecondBrain`, bra
 
 ## 1. Get the skill
 - **GitHub repo or skills.sh name**: prefer `npx skills add <owner/repo> --skill <name> -g -y`. It installs to `~/.agents/skills/<name>`, links it for agents and records it in `~/.agents/.skill-lock.json`. If the CLI fails, clone to the scratchpad and copy the skill folder (the one holding `SKILL.md`) yourself.
-- **Local folder, pasted text or a new skill**: write it to `~/.agents/skills/<name>/`. A new skill needs frontmatter with `name` (kebab-case, same as the folder) and a `description` that says what it does and when to use it.
+- **Local folder, pasted text or a new skill**: write it to `~/.agents/skills/<name>/`. When creating a skill (including with skill-creator), write it there from the start rather than drafting elsewhere and copying later; any evals or test workspaces stay in the scratchpad. A new skill needs frontmatter with `name` (kebab-case, same as the folder) and a `description` that says what it does and when to use it.
 - Copy the whole folder: `SKILL.md` plus any `references/`, `scripts/` or `assets/`. Skip junk such as `.DS_Store`, `.git` or `node_modules`.
 - Read every file before installing a skill from someone else; stop and tell the user if a script does something unexpected (network calls, deleting files, touching credentials).
 - If `~/.agents/skills/<name>` already exists, say so and confirm before overwriting, unless the user asked to update it.
+- **Editing an existing skill**: edit it in `~/.agents/skills/<name>/` (the `~/.claude/skills` entry is just a link), then do steps 3-4 so the vault copy matches. Commit message: `Update <name> skill`.
 
 ## 2. Link it for Claude Code
 Skip if `~/.claude/skills/<name>` already points at the install. If a real folder (not a link) is there, ask before replacing it. Otherwise create a directory junction (symlinks need admin on this PC; junctions don't):
