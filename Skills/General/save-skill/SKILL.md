@@ -1,9 +1,9 @@
 ---
-name: install-skill
+name: save-skill
 description: Install or create an agent skill at user level and back it up to the SecondBrain Obsidian vault. Puts the skill folder in ~/.agents/skills/<name>, links it into ~/.claude/skills so Claude Code loads it, copies the identical folder to SecondBrain/Skills, then commits and pushes the vault to GitHub. Use whenever a skill is created, written, edited or installed, not only when the user asks to install one - including skills Claude writes itself or builds with skill-creator ("make a skill for X", "turn this into a skill", "install this skill", "update my X skill", "save this skill to my second brain"), whether it comes from a GitHub repo, a local folder, a pasted SKILL.md or one just written.
 ---
 
-# Install Skill
+# Save Skill
 
 This is where every skill ends up, whether the user asked to install one or Claude just created or edited one (by hand or with skill-creator). Never leave a new or edited skill only in the scratchpad, a project's `.claude/skills`, or `~/.claude/skills` as a plain folder.
 
