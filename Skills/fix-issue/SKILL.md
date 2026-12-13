@@ -1,6 +1,6 @@
 ---
 name: fix-issue
-description: Fix a GitHub issue given its link, on new branches, without committing. Use when the user says "fix this <issue link>" or asks to fix, resolve or work on an issue. Covers the app (base develop-2.6), the server and the front (base develop-v2).
+description: Fix an issue given its link (GitHub, Jira, Linear or any tracker), on a new branch per affected repo, without committing, then explain the fix for a newcomer. Use when the user says "fix this <issue link>" or asks to fix, resolve or work on an issue or bug ticket, in any project.
 ---
 
 # Fix Issue
@@ -9,22 +9,28 @@ Fix the issue from the link without introducing new bugs. Leave the changes unco
 
 ## 1. Understand the issue
 - Read the issue with `gh issue view <link> --comments`. If the link isn't GitHub, fetch it with the available tools.
-- Work out which part(s) are affected: **app**, **server**, **front**. Fix only what the issue needs.
+- Read the project's own guidance before anything else: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and the README. They may name base branches, branch naming, test commands or which repo owns what.
+- Work out which repos or parts (e.g. app, backend, frontend, shared library) are affected. Fix only what the issue needs.
 - Reproduce the bug or trace it to its root cause before changing anything. Fix the cause, not the symptom.
 
 ## 2. Branches
-- Run `git status` first. If the tree is dirty, stop and tell the user.
-- Create a new branch for each affected repo from its base branch:
-  - app: base `develop-2.6`
-  - server and front: base `develop-v2`
-- Name branches `fix/<issue-number>-<short-slug>`.
-- Never work on or push to the base branches.
+- Run `git status` in each affected repo first. If a tree is dirty, stop and tell the user.
+- Find the base branch for each repo, in this order:
+  1. What the user said in this conversation.
+  2. The project's guidance files (step 1).
+  3. The branch the repo's recent PRs target: `gh pr list --state merged --limit 10 --json baseRefName`.
+  4. The repo's default branch: `gh repo view --json defaultBranchRef` or `git symbolic-ref refs/remotes/origin/HEAD`.
+
+  If these disagree, or several long-lived branches look plausible (e.g. `develop` and `develop-2.x`), ask the user instead of guessing.
+- `git fetch` and create a new branch from the up-to-date base: `git switch -c <branch> origin/<base>`.
+- Follow the repo's branch naming convention if it has one (look at existing branches and the guidance files); otherwise use `fix/<issue-number>-<short-slug>`.
+- Never work on or push to the base branch.
 
 ## 3. Fix
-- Read the surrounding code first and fit the fix into it.
+- Read the surrounding code first and fit the fix into it, following the project's existing style and patterns.
 - Readable, clean code matters as much as a working fix: the next person must understand it quickly, and clear code hides fewer bugs. Prefer clear names, simple logic and small functions over clever code.
 - Make simple improvements to the code you touch when they help: clear names, small functions, no duplication, no dead code. Keep them small and local, and don't refactor unrelated code.
-- If server and front are both affected, keep the API contract between them consistent.
+- If several repos or parts are affected (e.g. a backend and its client), keep the contract between them (API, schema, shared types) consistent.
 
 ## 4. Don't create new bugs
 - Find the other callers and usages of anything you change, and check them.
@@ -37,11 +43,11 @@ Fix the issue from the link without introducing new bugs. Leave the changes unco
 - Leave all changes uncommitted (working tree only) until the user says so.
 - Don't stage, commit, push or open a PR unless asked.
 
-## 6. Explain (for someone new to the app)
+## 6. Explain (for someone new to the project)
 Finish with a short explanation in plain language:
 - **The problem:** what was wrong and where it showed up for the user.
-- **Root cause:** why it happened, and which parts of the app/server/front are involved (explain unfamiliar terms briefly).
+- **Root cause:** why it happened, and which parts of the project are involved (explain unfamiliar terms briefly).
 - **What I changed:** file by file, and why.
 - **Extra improvements:** any cleanup beyond the fix, and why.
 - **How I checked it:** tests and manual checks, and what I couldn't verify.
-- **Branches:** names and base branches, noting that nothing is committed.
+- **Branches:** each repo's branch name and its base branch, noting that nothing is committed.
