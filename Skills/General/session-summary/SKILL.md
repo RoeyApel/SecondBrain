@@ -75,9 +75,7 @@ Record genuinely useful lessons learned.
 
 Record practices that are worth remembering.
 
-Do not automatically modify Coding Standards from this section.
-
-If a best practice appears important enough to become a permanent personal standard, mention it as a recommendation at the end instead.
+If a best practice seems worth keeping permanently, mention it as a recommendation at the end instead.
 
 ## Remaining Work
 
@@ -95,6 +93,5 @@ Link to relevant existing SecondBrain notes using Obsidian wikilinks when approp
 - Prefer concise, high-value summaries.
 - Search existing notes before creating duplicate knowledge.
 - Do not modify existing notes unless explicitly requested.
-- Do not modify Coding Standards automatically.
 - Do not create permanent knowledge notes automatically.
 - The session summary itself is the only automatic write.

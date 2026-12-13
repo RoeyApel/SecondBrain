@@ -6,7 +6,6 @@ SecondBrain is my personal knowledge base and coding memory.
 
 Use this vault to store:
 
-- Personal coding standards.
 - Development practices.
 - Important technical decisions.
 - Project knowledge worth remembering.
@@ -14,32 +13,7 @@ Use this vault to store:
 
 This is not intended to be a general programming encyclopedia.
 
-Prefer actionable knowledge and personal standards over tutorials.
-
-## Coding Standards
-
-The `Coding Standards/` directory contains my preferred programming standards.
-
-When writing, reviewing, refactoring, or designing code:
-
-1. Apply `Coding Standards/General.md`.
-2. Identify the technologies used by the current project.
-3. Apply the relevant technology-specific standards.
-4. Treat these standards as my preferred defaults.
-
-Relevant files include:
-
-- Kotlin.md
-- Android.md
-- Compose.md
-- React.md
-- TypeScript.md
-- Java.md
-- PostgreSQL.md
-
-Do not modify Coding Standards unless I explicitly ask you to.
-
-If project-specific requirements conflict with a personal standard, follow the project requirement.
+Prefer actionable knowledge over tutorials.
 
 ## SecondBrain notes
 
@@ -57,15 +31,13 @@ When I explicitly request a session summary:
 - Save it under `Sessions/`.
 - Do not copy the conversation verbatim.
 - Capture decisions, solutions, lessons, best practices, and remaining work.
-- Do not automatically modify Coding Standards.
 
 ## Best-practice proposals
 
 If a session reveals a potentially useful permanent coding practice:
 
 - Mention it as a proposed improvement.
-- Do not automatically add it to Coding Standards.
-- Only modify Coding Standards after I explicitly approve the change.
+- Do not save it anywhere permanent until I explicitly approve it.
 
 ## Obsidian
 
