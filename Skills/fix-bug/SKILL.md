@@ -1,16 +1,16 @@
 ---
-name: fix-issue
-description: Fix an issue given its link (GitHub, Jira, Linear or any tracker), on a new branch per affected repo, without committing, then explain the fix for a newcomer. Use when the user says "fix this <issue link>" or asks to fix, resolve or work on an issue or bug ticket, in any project.
+name: fix-bug
+description: Fix a bug from its bug report or issue link (GitHub, Jira, Linear or any tracker): find the root cause, fix it on a new branch per affected repo without committing, add a regression test, then explain the fix for a newcomer. Use when the user says "fix this <issue link>", "fix this bug" or asks to fix, resolve or work on a bug, defect or broken behavior, in any project. Not for feature requests or refactors.
 ---
 
-# Fix Issue
+# Fix Bug
 
-Fix the issue from the link without introducing new bugs. Leave the changes uncommitted and explain them for a newcomer.
+Fix the bug from the link without introducing new bugs. Leave the changes uncommitted and explain them for a newcomer.
 
-## 1. Understand the issue
-- Read the issue with `gh issue view <link> --comments`. If the link isn't GitHub, fetch it with the available tools.
+## 1. Understand the bug
+- Read the bug report with `gh issue view <link> --comments`. If the link isn't GitHub, fetch it with the available tools.
 - Read the project's own guidance before anything else: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and the README. They may name base branches, branch naming, test commands or which repo owns what.
-- Work out which repos or parts (e.g. app, backend, frontend, shared library) are affected. Fix only what the issue needs.
+- Work out which repos or parts (e.g. app, backend, frontend, shared library) are affected. Fix only what the bug needs.
 - Reproduce the bug or trace it to its root cause before changing anything. Fix the cause, not the symptom.
 
 ## 2. Branches
