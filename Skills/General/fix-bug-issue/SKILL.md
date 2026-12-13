@@ -13,8 +13,8 @@ Fix the bug from the link without introducing new bugs. Leave the changes uncomm
 - Work out which repos or parts (e.g. app, backend, frontend, shared library) are affected. Fix only what the bug needs.
 - Reproduce the bug or trace it to its root cause before changing anything. Fix the cause, not the symptom.
 
-## 2. Branches
-- Run `git status` in each affected repo first. If a tree is dirty, stop and tell the user.
+## 2. Base branch and branch name
+The issue gets its own worktree and new branch in each affected repo (per the worktree-per-issue rule). This step decides what that branch is based on and what it's called.
 - Find the base branch for each repo, in this order:
   1. What the user said in this conversation.
   2. The project's guidance files (step 1).
@@ -22,9 +22,8 @@ Fix the bug from the link without introducing new bugs. Leave the changes uncomm
   4. The repo's default branch: `gh repo view --json defaultBranchRef` or `git symbolic-ref refs/remotes/origin/HEAD`.
 
   If these disagree, or several long-lived branches look plausible (e.g. `develop` and `develop-2.x`), ask the user instead of guessing.
-- `git fetch` and create a new branch from the up-to-date base: `git switch -c <branch> origin/<base>`.
+- `git fetch` first, so the worktree's branch starts from the up-to-date `origin/<base>`.
 - Follow the repo's branch naming convention if it has one (look at existing branches and the guidance files); otherwise use `fix/<issue-number>-<short-slug>`.
-- Never work on or push to the base branch.
 
 ## 3. Fix
 - Read the surrounding code first and fit the fix into it, following the project's existing style and patterns.
@@ -50,4 +49,4 @@ Finish with a short explanation in plain language:
 - **What I changed:** file by file, and why.
 - **Extra improvements:** any cleanup beyond the fix, and why.
 - **How I checked it:** tests and manual checks, and what I couldn't verify.
-- **Branches:** each repo's branch name and its base branch, noting that nothing is committed.
+- **Branches:** each repo's worktree path, branch name and base branch, noting that nothing is committed.
