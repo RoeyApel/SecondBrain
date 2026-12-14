@@ -22,7 +22,7 @@ Follow the `working-with-worktrees` skill before changing anything: check for ex
   4. The repo's default branch: `gh repo view --json defaultBranchRef` or `git symbolic-ref refs/remotes/origin/HEAD`.
 
   If these disagree, or several long-lived branches look plausible (e.g. `develop` and `develop-2.x`), ask the user instead of guessing.
-- Follow the repo's branch naming convention if it has one (look at existing branches and the guidance files); otherwise use `fix/<issue-number>-<short-slug>`.
+- Name the branch as the `commit-pr-standards` skill says.
 
 ## 3. Fix
 - Read the surrounding code first and fit the fix into it, following the project's existing style and patterns.

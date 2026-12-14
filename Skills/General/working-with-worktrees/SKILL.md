@@ -32,7 +32,7 @@ Only in these cases:
 
 Otherwise don't create one. To create it: `git fetch`, then `git worktree add <path> -b <branch> origin/<base>`, and do every change for the issue inside that worktree.
 
-The base branch and branch name come from the skill doing the work (e.g. `fix-bug-issue`, `commit-push-pr`).
+The base branch comes from the skill doing the work (e.g. `fix-bug-issue`); the branch name follows `commit-pr-standards`.
 
 ## 4. Stay on the issue's branch
 - Never commit one issue's changes to another issue's branch, and never reuse an existing branch for a new issue.
