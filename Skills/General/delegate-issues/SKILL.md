@@ -5,7 +5,7 @@ description: Work on two or more issues in parallel by giving each issue its own
 
 # Delegate Issues
 
-This session is the supervisor. Each issue gets exactly one sub-session, each in its own worktree and branch. The supervisor plans, starts, checks and reports; it never fixes code itself.
+This session is the supervisor. Each issue gets exactly one sub-session, each in its own worktree and branch: this is parallel work, so worktrees are used as `working-with-worktrees` describes. The supervisor plans, starts, checks and reports; it never fixes code itself.
 
 ## 1. Read every issue
 - Read each one: `gh issue view <link> --comments` (or the tracker's tools).

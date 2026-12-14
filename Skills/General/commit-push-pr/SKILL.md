@@ -25,9 +25,9 @@ Only do the steps the user asked for: "commit" means commit only; "push" means c
 - Make sure the change includes tests, and that the README or docs are updated when behavior or an API changed.
 - Run the project's build, lint and tests locally when possible. Report failures honestly; don't open a PR on a red build without telling the user.
 
-## 2. Worktree and branch
+## 2. Branch
 
-Follow the `working-with-worktrees` skill: commit, push and open the PR only from the issue's own worktree and branch, and stop if the work is anywhere else.
+Follow the `working-with-worktrees` skill: commit, push and open the PR only from the issue's own branch (in its worktree, if it has one), and stop if the work is anywhere else.
 
 - Never commit straight to the default branch (`main`/`master`/`develop`).
 - Name the branch by the repo's convention (look at existing branches and the guidance files). Otherwise use `fix/<issue>-<slug>` for bugs and `feat/<issue>-<slug>` for features (`docs/`, `chore/`, `refactor/` likewise), dropping `<issue>-` when there is none.
