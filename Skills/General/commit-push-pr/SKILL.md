@@ -27,7 +27,7 @@ Only do the steps the user asked for: "commit" means commit only; "push" means c
 
 ## 5. Open the PR
 - Find the linked issue and the base branch as the standards say (`gh pr list --state merged --limit 10 --json baseRefName` shows where recent PRs went).
-- `gh pr view`: if the branch already has a PR, the push already updated it; don't open another.
+- `gh pr view`: if the branch already has a PR, the push already updated it; don't open another. If it is a work-in-progress draft (e.g. opened by `draft-pr`, with `Refs #123`), rewrite its description to the standards' template with `Fixes #123` (`gh pr edit --body-file <file>`), and once CI is green mark it ready with `gh pr ready`.
 - Write the description to a temp file, then `gh pr create --base <base> --title "<title>" --body-file <file>`, adding `--draft` when the standards call for it.
 
 ## 6. Finish
