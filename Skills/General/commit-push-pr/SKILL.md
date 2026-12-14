@@ -15,7 +15,7 @@ Turn finished work into a reviewable PR: a clean branch, well-formed commits, an
 
 Use this skill to fill the gaps, never to override the first two. Read those repo files before step 1.
 
-Only do the steps the user asked for: "commit" means commit only; "push" means commit and push; "open a PR" means all of it.
+Only do the steps the user asked for: "commit" means commit only; "push" means commit and push; "open a PR" means all of it. If the skill is invoked by name (e.g. `/commit-push-pr`) with no other instruction, do all three: commit, push and open the PR.
 
 ---
 
