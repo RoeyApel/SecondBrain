@@ -21,7 +21,7 @@ They fill the gaps and never override the first two.
 - The project's build, lint and tests were run locally when possible, and failures are reported honestly.
 
 ## 2. Branch
-Which branch an issue's work goes on (one branch per issue, existing work, worktrees) is set by `working-with-worktrees`. Here only the name and the default branch:
+- Every issue has exactly one branch of its own. Never put one issue's changes on another issue's branch, and never reuse an existing branch for a new issue. Follow-up work on an issue (review fixes, extra commits) stays on its branch and goes to its existing PR.
 - Never commit straight to the default branch (`main`/`master`/`develop`).
 - Name the branch by the repo's convention (look at existing branches and the guidance files). Otherwise use `fix/<issue>-<slug>` for bugs and `feat/<issue>-<slug>` for features (`docs/`, `chore/`, `refactor/` likewise), dropping `<issue>-` when there is none.
 - An auto-generated branch name (e.g. `claude/<slug>-<random>`) is renamed to that convention before the first push, without asking. The new name must not be used already, locally or on `origin`.

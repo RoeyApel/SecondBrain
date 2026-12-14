@@ -5,7 +5,13 @@ description: Work on two or more issues in parallel by giving each issue its own
 
 # Delegate Issues
 
-This session is the supervisor. Each issue gets exactly one sub-session, each in its own worktree and branch: this is parallel work, so worktrees are used as `working-with-worktrees` describes. The supervisor plans, starts, checks and reports; it never fixes code itself.
+This session is the supervisor. The supervisor plans, starts, checks and reports; it never fixes code itself.
+
+## Rules
+- **One issue, one session, one worktree, one branch.** Never run two attempts at the same issue in parallel, and don't also work on an issue yourself.
+- Each issue gets its own git worktree, because parallel work can't share one checkout. No session works in the main checkout or in another issue's worktree.
+- Never put one issue's changes on another issue's branch, and never reuse an existing branch for a new issue.
+- Follow-up work on an issue (questions, review fixes, extra commits) goes to that issue's session, worktree and branch, and to its existing PR.
 
 ## 1. Read every issue
 - Read each one: `gh issue view <link> --comments` (or the tracker's tools).
@@ -19,12 +25,22 @@ Two sessions must never change the same files at once.
 - If unsure, say so and let the user decide.
 
 ## 3. Check for existing work
-Follow `working-with-worktrees` (Check before starting, and Handing off an issue) for every issue:
-- A worktree or branch for the issue already exists: send the brief to the session that owns it (if one is linked) or start the new session in that worktree. Ask the user if it isn't clearly the same work.
-- An issue is already being worked on by a session: leave it to that session.
+Before starting anything, look for work that already exists for each issue:
+
+```bash
+git worktree list
+git branch -a --list "*<issue>*"
+```
+
+Search by the issue number (e.g. `*364*`) and, when the branch might not carry the number, by a word from its title. Check the linked sessions too.
+
+- **A session is already working on the issue:** leave it to that session.
+- **A worktree or branch for the issue exists:** send the brief to the session that owns it (if one is linked), or start the new session in that worktree. Ask the user if it isn't clearly the same work.
+- **Nothing exists:** start a session with a new worktree (step 4).
 
 ## 4. Start one sub-session per issue
-- In the Claude desktop app use `start_session` with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: true`, `source_branch` set to the base branch and `branch_name` following the repo's convention (e.g. `fix/<issue>-<slug>`). Start them all in one message, after one line saying what each will do.
+- In the Claude desktop app use `start_session` with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: true`, `source_branch` set to the base branch and `branch_name` as `commit-pr-standards` says (e.g. `fix/<issue>-<slug>`). The app creates the worktree and branch. Start them all in one message, after one line saying what each will do.
+- Elsewhere, create each worktree yourself (`git fetch`, then `git worktree add <path> -b <branch> origin/<base>`) and give its absolute path in the brief.
 - Without sub-sessions (other clients), don't fall back to doing the work here or in one shared folder: tell the user and ask how to proceed.
 
 **Brief for each session** (it has not seen this conversation, so it must stand alone):
@@ -37,7 +53,7 @@ Requirements (all must be met):
 1. <requirement from the issue>
 2. ...
 
-Use the fix-bug-issue skill. Follow working-with-worktrees.
+Use the fix-bug-issue skill, but don't create another branch or worktree: use this one.
 Do not commit, push or open a PR: the user decides when.
 Done = root cause with file:line, the fix, a regression test (or why there is none),
 build and tests run with results, and what you could not verify.
@@ -59,4 +75,4 @@ When every session is done or stuck, give one summary:
 
 - Say plainly that nothing is committed.
 - List follow-ups the sessions found (separate bugs), without starting them.
-- Committing, pushing and PRs happen only when the user says, each in that issue's own worktree, using `commit-push-pr`.
+- Committing, pushing and PRs happen only when the user says, each from that issue's own worktree and branch (never the main checkout), using `commit-push-pr`.

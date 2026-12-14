@@ -14,7 +14,11 @@ Fix the bug from the link without introducing new bugs. Leave the changes uncomm
 - Reproduce the bug or trace it to its root cause before changing anything. Fix the cause, not the symptom.
 
 ## 2. Base branch and branch name
-Follow the `working-with-worktrees` skill before changing anything: check for existing work on the issue, and otherwise give the issue its own new branch in each affected repo (in a separate worktree only when the user asked for parallel work or a worktree). This step decides what that branch is based on and what it's called.
+Before changing anything, look for existing work on the issue: `git worktree list` and `git branch -a --list "*<issue>*"`. If a branch or worktree for it exists, continue there, or ask the user if it isn't clearly the same work.
+
+Otherwise the issue gets its own new branch in each affected repo, in the current checkout: check `git status` first (if there are uncommitted changes that don't belong to this issue, stop and ask), then `git fetch` and `git switch -c <branch> origin/<base>`. Use a separate worktree only when the user asks for one, or for parallel work (`delegate-issues`).
+
+This step decides what that branch is based on and what it's called.
 - Find the base branch for each repo, in this order:
   1. What the user said in this conversation.
   2. The project's guidance files (step 1).

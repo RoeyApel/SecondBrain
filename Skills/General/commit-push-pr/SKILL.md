@@ -15,7 +15,7 @@ Only do the steps the user asked for: "commit" means commit only; "push" means c
 - If something fails the standards ("Before committing"), fix it or tell the user before going on.
 
 ## 2. Branch
-- Confirm you're on the issue's own branch, as `working-with-worktrees` says: `git branch --show-current` (and `git worktree list`). Stop if the work is anywhere else.
+- Confirm you're on the issue's own branch (in its worktree, if it has one): `git branch --show-current` and `git worktree list`. If the work is on the base branch or on another issue's branch, stop and tell the user: it belongs on a new branch for the issue, not committed where it is.
 - If the branch name doesn't meet the standards (e.g. an auto-generated `claude/...` name), rename it before the first push: check the new name is free (`git ls-remote --heads origin <new>`), then `git branch -m <new>`.
 
 ## 3. Commit
