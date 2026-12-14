@@ -1,6 +1,6 @@
 ---
 name: commit-push-pr
-description: Commit the current work, push the branch and open a pull request, in any repository - Conventional Commits for commit messages and PR titles, one worktree and branch per issue, a properly named branch, a linked issue, tests and docs checked, and a complete PR description. Use when the user asks to commit, push, open/create a PR, "ship this", "send it for review", or to write a commit message or PR title/description. Only commits or pushes when the user asked for it.
+description: Commit the current work, push the branch and open a pull request, in any repository - Conventional Commits for commit messages and PR titles, a properly named branch, a linked issue, tests and docs checked, and a complete PR description. Use when the user asks to commit, push, open/create a PR, "ship this", "send it for review", or to write a commit message or PR title/description. Only commits or pushes when the user asked for it.
 ---
 
 # Commit, Push and Open a PR
@@ -27,11 +27,8 @@ Only do the steps the user asked for: "commit" means commit only; "push" means c
 
 ## 2. Worktree and branch
 
-Each issue has its own git worktree and its own branch, so several issues in one repo can be worked on in parallel.
+Follow the `working-with-worktrees` skill: commit, push and open the PR only from the issue's own worktree and branch, and stop if the work is anywhere else.
 
-- Run every step (commit, push, PR) from the issue's own worktree, on its own branch. Check with `git worktree list` and `git branch --show-current`.
-- If the work isn't in a worktree yet (e.g. it's in the main checkout or on another issue's branch), stop and tell the user: the fix is to create a worktree with a new branch for this issue (`git worktree add <path> -b <branch> origin/<base>`) and move the changes there, not to commit them where they are.
-- Never commit one issue's changes to another issue's branch, and never reuse an existing branch for a new issue. Follow-up work on the same issue (review fixes, extra commits) stays in that issue's worktree and branch, and goes to its existing PR.
 - Never commit straight to the default branch (`main`/`master`/`develop`).
 - Name the branch by the repo's convention (look at existing branches and the guidance files). Otherwise use `fix/<issue>-<slug>` for bugs and `feat/<issue>-<slug>` for features (`docs/`, `chore/`, `refactor/` likewise), dropping `<issue>-` when there is none.
 - Before the first push, rename an auto-generated branch (e.g. `claude/<slug>-<random>`) to that convention with `git branch -m <new>`, without asking. Pick a name not already used locally or on `origin` (`git ls-remote --heads origin <new>`).

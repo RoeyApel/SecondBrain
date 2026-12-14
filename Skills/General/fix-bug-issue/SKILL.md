@@ -14,7 +14,7 @@ Fix the bug from the link without introducing new bugs. Leave the changes uncomm
 - Reproduce the bug or trace it to its root cause before changing anything. Fix the cause, not the symptom.
 
 ## 2. Base branch and branch name
-The issue gets its own worktree and new branch in each affected repo (per the worktree-per-issue rule). This step decides what that branch is based on and what it's called.
+Follow the `working-with-worktrees` skill before changing anything: check for existing work on the issue, and otherwise give the issue its own worktree and new branch in each affected repo. This step decides what that branch is based on and what it's called.
 - Find the base branch for each repo, in this order:
   1. What the user said in this conversation.
   2. The project's guidance files (step 1).
@@ -22,7 +22,6 @@ The issue gets its own worktree and new branch in each affected repo (per the wo
   4. The repo's default branch: `gh repo view --json defaultBranchRef` or `git symbolic-ref refs/remotes/origin/HEAD`.
 
   If these disagree, or several long-lived branches look plausible (e.g. `develop` and `develop-2.x`), ask the user instead of guessing.
-- `git fetch` first, so the worktree's branch starts from the up-to-date `origin/<base>`.
 - Follow the repo's branch naming convention if it has one (look at existing branches and the guidance files); otherwise use `fix/<issue-number>-<short-slug>`.
 
 ## 3. Fix
