@@ -1,5 +1,5 @@
 ---
-name: chrome-tab-group
+name: working-with-chrome
 description: Keep all of Claude's work in the user's real Chrome (Claude in Chrome, mcp__claude-in-chrome__* tools) inside one tab group named "claude" - reuse the group if it already exists, create it if it doesn't, open every new tab in it, and never touch tabs outside it. Use this skill before the first Claude in Chrome call of any task: browsing, testing a site, filling a form, reading a page, debugging in Chrome, or any request that mentions Chrome, "my browser" or the Chrome extension - even when the user doesn't mention tab groups. Not for the built-in browser pane (mcp__Claude_Browser__*) or Playwright.
 ---
 
