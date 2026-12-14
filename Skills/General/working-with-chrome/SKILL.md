@@ -1,12 +1,12 @@
 ---
 name: working-with-chrome
 description: >-
-  How to work in the user's real Chrome through Claude in Chrome (mcp__claude-in-chrome__* tools) - setting up tabs, where Claude may act, and what to do when the extension fails. Covers the user's main rule that all of Claude's work stays in one tab group named "claude" (reused if it exists, created if not) and never touches their other tabs. Use this skill before the first Chrome call of any task - browsing, researching, testing or debugging a site, filling a form, reading a page, or any request that mentions Chrome, "my browser" or the Chrome extension. Not for the built-in browser pane (mcp__Claude_Browser__*) or Playwright.
+  How to work in the user's real Chrome through Claude in Chrome (mcp__claude-in-chrome__* tools) - setting up tabs, where Claude may act, and what to do when the extension fails. Covers the user's main rule that all of Claude's work stays by default in one tab group named "claude" (reused if it exists, created if not), and other tabs are used only when the user asks. Use this skill before the first Chrome call of any task - browsing, researching, testing or debugging a site, filling a form, reading a page, or any request that mentions Chrome, "my browser" or the Chrome extension. Not for the built-in browser pane (mcp__Claude_Browser__*) or Playwright.
 ---
 
-# Chrome: work only in the "claude" tab group
+# Working with Chrome
 
-The user keeps their own tabs in Chrome and wants Claude's tabs kept apart, in one tab group titled **claude**. That way they can see at a glance what Claude opened, collapse or close it in one click, and trust that Claude never clicks, types or navigates in their own tabs.
+The user keeps their own tabs in Chrome and wants Claude's tabs kept apart by default, in one tab group titled **claude**. That way they can see at a glance what Claude opened, collapse or close it in one click, and trust that Claude doesn't click, type or navigate in their own tabs unless they ask.
 
 Read the `chrome-browser` skill too if it is available; this skill adds the tab-group rule on top of it.
 
@@ -28,15 +28,19 @@ So "the claude group" is the extension's group, and the job is to always go thro
 2. **Find or create the group:** call `tabs_context_mcp` with `createIfEmpty: true`.
    - The group exists → use it; that is "add to it".
    - It didn't exist → the call creates it.
-3. **Check the name.** If the result shows the group's title and it isn't `claude` (case doesn't matter), tell the user once: "Claude's tab group is titled `<title>`; right-click the group in Chrome → rename it to `claude`." Then continue in that group: it is still the only group Claude may use. If the title isn't shown, don't ask; just carry on.
+3. **Check the name.** If the result shows the group's title and it isn't `claude` (case doesn't matter), tell the user once: "Claude's tab group is titled `<title>`; right-click the group in Chrome → rename it to `claude`." Then continue in that group: it is still Claude's default group. If the title isn't shown, don't ask; just carry on.
 4. **Open a new tab for the task** with `tabs_create_mcp`, then `navigate` it. Reuse a tab already in the group only when the user asks for that tab or it is the one this task already opened.
 5. **Act only on tab IDs that `tabs_context_mcp` returned in this session.** Never use an ID from memory or an earlier session. If a tab is reported missing or invalid, call `tabs_context_mcp` again.
 6. **Finish:** close the tabs you opened (`tabs_close_mcp`) unless the user wants them kept. Leave the group itself, and any tabs the user dragged into it, alone.
 
 ## Tabs outside the group
 
-The user's other tabs are off-limits: don't navigate, click, type, read or close them. If the user asks Claude to work on a page that is open in one of their own tabs, open the same URL in a new tab in the claude group instead. If the task truly needs that exact tab (unsaved form state, say), ask the user to drag it into the claude group first, then call `tabs_context_mcp` again.
+The claude group is the default, not a hard wall. Unless the user asks, leave their other tabs alone: don't navigate, click, type, read or close them.
+
+When the user explicitly asks Claude to use one of their other tabs ("use the tab I have open", "work in my Gmail tab"), do it. The permission covers the tabs and the task they named, not every tab for the rest of the session.
+
+The extension only reaches tabs that `tabs_context_mcp` lists, so if that tab isn't listed, ask the user to drag it into the claude group (or switch to it, if their extension version follows the active tab), then call `tabs_context_mcp` again. Don't open a copy of the page in a new tab instead when they asked for their own tab: it would lose what's in it (unsaved form state, a signed-in session, scroll position).
 
 ## When it doesn't work
 
-If the extension isn't connected, `tabs_context_mcp` fails, or a new tab doesn't land in the group, stop and tell the user what happened. Don't fall back to working in an ungrouped tab or another window: that would break the one rule this skill exists for.
+If the extension isn't connected, `tabs_context_mcp` fails, or a new tab doesn't land in the group, stop and tell the user what happened. Don't fall back on your own to working in an ungrouped tab or another window; the user decides whether to go outside the group.
