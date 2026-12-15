@@ -13,9 +13,21 @@ Every skill lives in two places that must stay byte-identical:
 |---|---|
 | User-level install (source of truth) | `~/.agents/skills/<name>/` |
 | Claude Code entry (link, not a copy) | `~/.claude/skills/<name>` → `~/.agents/skills/<name>` |
-| Backup in the vault | `~/Obsidian/SecondBrain/Skills/<name>/` (or a category subfolder, see step 3) |
+| Backup in the vault | `<vault>/Skills/<name>/` (or a category subfolder, see step 3) |
 
-The vault is a git repo whose `origin` is `github.com/RoeyApel/SecondBrain`, branch `main`.
+## Find the vault
+The vault is a git repo in a folder named `SecondBrain` whose `origin` is `github.com/RoeyApel/SecondBrain`, branch `main`. The folder is in a different place on each computer, so never assume a path: find it before step 3 and use it as `<vault>` in steps 3-4.
+
+```bash
+for d in "$SECONDBRAIN_VAULT" ~/GitProjects/SecondBrain ~/Obsidian/SecondBrain ~/Documents/SecondBrain; do
+  [ -n "$d" ] && git -C "$d" remote get-url origin 2>/dev/null | grep -qi 'RoeyApel/SecondBrain' && { echo "$d"; break; }
+done
+```
+
+- If it prints nothing, search: `find ~ -maxdepth 4 -type d -name SecondBrain -not -path '*/AppData/*' -not -path '*/node_modules/*' 2>/dev/null`, and use the first result whose `origin` matches the same way.
+- If that finds nothing either, ask the user where the vault is; never clone a fresh copy.
+- Shell variables don't carry over between commands, so write the printed path into the later commands.
+- To pin the location on a computer, set the user environment variable `SECONDBRAIN_VAULT` to the vault path; it is checked first.
 
 ## 1. Get the skill
 - **GitHub repo or skills.sh name**: prefer `npx skills add <owner/repo> --skill <name> -g -y`. It installs to `~/.agents/skills/<name>`, links it for agents and records it in `~/.agents/.skill-lock.json`. If the CLI fails, clone to the scratchpad and copy the skill folder (the one holding `SKILL.md`) yourself.
@@ -38,12 +50,12 @@ cmd /c mklink /J "$HOME\.claude\skills\<name>" "$HOME\.agents\skills\<name>"
 - Verify the copy is identical:
 
 ```bash
-diff -r ~/.agents/skills/<name> ~/Obsidian/SecondBrain/Skills/<path>/<name> && echo identical
+diff -r ~/.agents/skills/<name> "<vault>/Skills/<path>/<name>" && echo identical
 ```
 
 ## 4. Commit and push the vault
 ```bash
-cd ~/Obsidian/SecondBrain
+cd "<vault>"
 git pull --rebase --autostash
 git add "Skills/<path>/<name>"
 git commit -m "Add <name> skill"   # "Update <name> skill" when it already existed
