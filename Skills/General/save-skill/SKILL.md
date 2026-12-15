@@ -24,8 +24,7 @@ for d in ~/GitProjects/SecondBrain ~/Obsidian/SecondBrain ~/Documents/SecondBrai
 done
 ```
 
-- If it prints nothing, search: `find ~ -maxdepth 4 -type d -name SecondBrain -not -path '*/AppData/*' -not -path '*/node_modules/*' 2>/dev/null`, and use the first result whose `origin` matches the same way.
-- If that finds nothing either, ask the user where the vault is; never clone a fresh copy.
+- If it prints nothing, don't search anywhere else: ask the user where the vault is, and check the path they give the same way. Never clone a fresh copy.
 - Shell variables don't carry over between commands, so write the printed path into the later commands.
 
 ## 1. Get the skill
