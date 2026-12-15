@@ -49,14 +49,30 @@ interface NoteRepository {
  
 - Always separate: DTOs (data layer) ↔ Domain Models (domain layer).
 - Domain models never go directly into Room entities or Ktor request/response bodies.
-- Mappers are simple extension functions living in the data layer alongside the DTO:
+- Mappers are simple extension functions in the data layer's `mapper/` package.
+- Mapper names state the **direction**, not the type. The receiver type already says what is being converted, so `toDomain()` / `toEntity()` / `toDto()` are enough, and every mapper in the codebase reads the same way:
  
 ```kotlin
-fun NoteDto.toNote(): Note = Note(id = id, title = title, ...)
-fun Note.toNoteDto(): NoteDto = NoteDto(id = id, title = title, ...)
-fun NoteEntity.toNote(): Note = ...
-fun Note.toNoteEntity(): NoteEntity = ...
+fun NoteDto.toDomain(): Note = Note(id = id, title = title, ...)
+fun Note.toDto(): NoteDto = NoteDto(id = id, title = title, ...)
+fun NoteEntity.toDomain(): Note = ...
+fun Note.toEntity(): NoteEntity = ...
 ```
+
+Several `toDomain()` overloads can be imported into one file. Kotlin picks the right one by receiver type. Conversions between error types keep a descriptive name, because their target isn't a layer: `DataError.Network.toCheckoutError()` (see **android-error-handling**).
+
+### One Class per File
+
+Every DTO, entity, and domain model gets its own file named after the class (`NoteDto.kt`, `NoteEntity.kt`). Follow this the same way in `core` and in every feature. Don't group a feature's request and response DTOs into one `NoteDtos.kt`, even when they're small.
+
+| Kind | Package |
+|---|---|
+| DTOs | `data/remote/model/` |
+| Remote API calls | `data/remote/api/` |
+| Room entities | `data/local/model/` |
+| DAOs | `data/local/dao/` |
+| Mappers | `data/mapper/` |
+| Repository / data source implementations | `data/repository/` |
  
 ---
  
@@ -71,7 +87,7 @@ fun Note.toNoteEntity(): NoteEntity = ...
 class RoomNoteDataSource(private val dao: NoteDao) : NoteLocalDataSource {
     override suspend fun getNotes(): Result<List<Note>, DataError.Local> {
         return try {
-            Result.Success(dao.getAllNotes().map { it.toNote() })
+            Result.Success(dao.getAllNotes().map { it.toDomain() })
         } catch (e: Exception) {
             Result.Error(DataError.Local.UNKNOWN)
         }
@@ -164,7 +180,7 @@ This pattern is optional — apply it when the project requires offline support.
 | Repository impl | `<Entity>RepositoryImpl` (descriptive name only if multiple real implementations exist) | `NoteRepositoryImpl` |
 | DTO | `<Model>Dto` | `NoteDto` |
 | Room entity | `<Model>Entity` | `NoteEntity` |
-| Mapper | extension fun on source type | `fun NoteDto.toNote()` |
+| Mapper | extension fun on source type, named for the direction | `fun NoteDto.toDomain()`, `fun Note.toEntity()`, `fun Note.toDto()` |
  
 ---
  
@@ -173,7 +189,7 @@ This pattern is optional — apply it when the project requires offline support.
 - [ ] Define domain model(s) in `feature:domain`
 - [ ] Define data source or repository interface in `feature:domain`
 - [ ] Define feature-specific error type(s) in `feature:domain` (implement `Error`) — see **android-error-handling** skill
-- [ ] Define DTOs and Room entities in `feature:data`
-- [ ] Write mappers as extension functions in `feature:data`
+- [ ] Define DTOs and Room entities in `feature:data`, one class per file
+- [ ] Write mappers as `toDomain()` / `toEntity()` / `toDto()` extension functions in `feature:data` (`mapper/`)
 - [ ] Implement data source (single source) in `feature:data`, named for what makes it unique, or repository (multi-source) in `feature:data`, named `<Entity>RepositoryImpl`
  
