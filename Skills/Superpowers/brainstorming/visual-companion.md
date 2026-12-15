@@ -2,7 +2,7 @@
 
 Browser-based visual brainstorming companion for showing mockups, diagrams, and options.
 
-## When to Use
+	## When to Use
 
 Decide per-question, not per-session. The test: **would the user understand this better by seeing it than reading it?**
 
