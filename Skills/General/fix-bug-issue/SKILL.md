@@ -1,6 +1,6 @@
 ---
 name: fix-bug-issue
-description: Fix a bug from its bug report or issue link (GitHub, Jira, Linear or any tracker): find the root cause, fix it on a new branch per affected repo without committing, add a regression test, then explain the fix for a newcomer. Use when the user says "fix this <issue link>", "fix this bug" or asks to fix, resolve or work on a bug, defect or broken behavior, in any project. Not for feature requests or refactors.
+description: 'Fix a bug from its bug report or issue link (GitHub, Jira, Linear or any tracker): find the root cause, fix it on a new branch per affected repo without committing, add a regression test, then explain the fix for a newcomer. Use when the user says "fix this <issue link>", "fix this bug" or asks to fix, resolve or work on a bug, defect or broken behavior, in any project. Not for feature requests or refactors.'
 ---
 
 # Fix Bug Issue
