@@ -12,6 +12,7 @@ Fix the bug from the link without introducing new bugs. Leave the changes uncomm
 - Read the project's own guidance before anything else: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and the README. They may name base branches, branch naming, test commands or which repo owns what.
 - Work out which repos or parts (e.g. app, backend, frontend, shared library) are affected. Fix only what the bug needs.
 - Reproduce the bug or trace it to its root cause before changing anything. Fix the cause, not the symptom.
+- Use the `systematic-debugging` skill to find the root cause before proposing any fix.
 
 ## 2. Base branch and branch name
 Before changing anything, look for existing work on the issue: `git worktree list` and `git branch -a --list "*<issue>*"`. If a branch or worktree for it exists, continue there, or ask the user if it isn't clearly the same work.
